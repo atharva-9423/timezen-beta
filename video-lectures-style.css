@@ -1,0 +1,326 @@
+/* =============================================
+   Video Lectures Page — Premium Dark Theme
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary-purple: #FF6B35;
+    --primary-yellow: #FDCB6E;
+    --primary-green: #00B894;
+    --primary-red: #FF6B6B;
+    --primary-blue: #74B9FF;
+    --black: #000000;
+    --white: #FFFEF0;
+    --gray: #1c1a1b;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --bg-primary: #1c1a1b;
+    --bg-secondary: #252324;
+    --border-width: 2px;
+    --border-radius: 12px;
+    --premium-purple: #7C3AED;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: #1C1A1B;
+    color: #FFFFFF;
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.video-lectures-page {
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+
+/* Spotlight/Glow Effect */
+.top-spotlight {
+    position: fixed;
+    top: -150px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: 500px;
+    background: radial-gradient(circle at top center, rgba(124, 58, 237, 0.2) 0%, rgba(124, 58, 237, 0.05) 50%, transparent 80%);
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(80px);
+}
+
+/* App Header styling to match main app */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 20px 10px 20px;
+    background: transparent;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+}
+
+.icon-btn {
+    background: #2c2c2e;
+    border: none;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+.icon-btn:hover {
+    transform: scale(1.1);
+    background: #3a3a3c;
+}
+
+.icon-btn:active {
+    transform: scale(0.95);
+}
+
+.video-container {
+    padding: 20px;
+    max-width: 600px;
+    /* Aligned with main app container */
+    margin: 0 auto;
+    padding-bottom: 100px;
+}
+
+/* Page Intro */
+.page-intro {
+    text-align: left;
+    margin-bottom: 24px;
+    padding: 10px 0;
+}
+
+.page-intro h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+    line-height: 1.2;
+}
+
+.page-intro p {
+    font-size: 15px;
+    color: #8E8E93;
+    font-weight: 500;
+}
+
+/* Subjects Grid */
+.subjects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    /* Stacked look like main app cards */
+    gap: 16px;
+}
+
+/* Premium Subject Card - Aligned with .next-class-card */
+.subject-card {
+    position: relative;
+    background: #2A2A2C;
+    border-radius: 28px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.subject-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: rgba(124, 58, 237, 0.4);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.subject-card:active {
+    transform: scale(0.98);
+}
+
+.subject-card-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    background: rgba(124, 58, 237, 0.1);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+    font-size: 28px;
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    color: #A78BFA;
+}
+
+.subject-card-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.5px;
+}
+
+.subject-card-description {
+    font-size: 14px;
+    color: #8E8E93;
+    margin: 0;
+    font-weight: 500;
+}
+
+.video-count-badge {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    background: #ffffff;
+    color: #000000;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Videos List */
+.videos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.premium-video-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #2A2A2C;
+    border-radius: 20px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.premium-video-card:hover {
+    background: #323234;
+    transform: scale(1.02);
+    border-color: rgba(124, 58, 237, 0.3);
+}
+
+.premium-video-thumbnail {
+    width: 100px;
+    height: 70px;
+    min-width: 100px;
+    background: #1C1A1B;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.premium-video-thumbnail .play-icon {
+    font-size: 24px;
+    color: #FFFFFF;
+    z-index: 2;
+}
+
+.premium-video-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.premium-video-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.premium-video-date {
+    font-size: 13px;
+    color: #8E8E93;
+    font-weight: 500;
+}
+
+/* Animations */
+.video-page-section {
+    display: none;
+    animation: slideIn 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.video-page-section.active {
+    display: block;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Custom Video Player Styling */
+.video-player-container {
+    width: 100vw;
+    height: calc(100vh - 86px);
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-player-header {
+    background: #1C1A1B;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Media Queries */
+@media (max-width: 480px) {
+    .app-header {
+        padding: 20px 16px 10px 16px;
+    }
+
+    .video-container {
+        padding: 16px;
+    }
+
+    .page-intro h1 {
+        font-size: 28px;
+    }
+}

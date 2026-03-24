@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Lectures - TimeZen</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="video-lectures-style.css">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="top-spotlight"></div>
+    <div class="video-lectures-page">
+        <!-- Subjects List View -->
+        <div id="subjects-list" class="video-page-section active">
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="icon-btn" onclick="window.location.href='index.html'">
+                        <i class="ph ph-caret-left-bold"></i>
+                    </button>
+                    <h2 class="page-title">Video Lectures</h2>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn">
+                        <i class="ph ph-magnifying-glass"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="video-container">
+                <div class="page-intro">
+                    <h1>Explore Library</h1>
+                    <p>High-quality video lectures for your subjects</p>
+                </div>
+
+                <div class="subjects-grid" id="subjectsGrid">
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject Videos View -->
+        <div id="subject-videos" class="video-page-section">
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="icon-btn" onclick="backToSubjects()">
+                        <i class="ph ph-arrow-left"></i>
+                    </button>
+                    <h2 class="page-title" id="subjectViewTitle">Subject Videos</h2>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn">
+                        <i class="ph ph-funnel"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="video-container">
+                <div class="videos-list" id="videosContainer">
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Player View -->
+        <div id="video-player" class="video-page-section">
+            <header class="app-header video-player-header">
+                <div class="header-left">
+                    <button class="icon-btn" onclick="backToVideos()">
+                        <i class="ph ph-arrow-left"></i>
+                    </button>
+                    <h2 class="page-title video-player-title" id="videoPlayerTitle">Now Playing</h2>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="toggleFullscreen()">
+                        <i class="ph ph-arrows-out-simple"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="video-player-container">
+                <!-- Video player will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+    <script src="video-lectures-script.js"></script>
+</body>
+
+</html>

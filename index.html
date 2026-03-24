@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <meta name="description" content="TimeZen - College Lecture Tracker for AVCOE students" />
+  <link rel="manifest" href="/edutrack/manifest.json" />
+  <title>TimeZen - College Lecture Tracker</title>
+  <link href="style.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+
+  <!-- Firebase CDN Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+</head>
+
+<body>
+  <div class="top-spotlight"></div>
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Intro Animation Screen -->
+  <div class="intro-animation-overlay" id="introAnimation">
+    <div class="intro-content">
+      <div class="intro-step intro-step-1">
+        <h1 class="intro-title">
+          Introducing <span class="timezen-italic">TimeZen</span>
+        </h1>
+      </div>
+      <div class="intro-step intro-step-2">
+        <h2 class="intro-heading">Meet our Team</h2>
+        <p class="team-name-display">ZenSpace</p>
+      </div>
+      <div class="intro-step intro-step-3">
+        <p class="team-member founder">
+          <img src="attached_assets/atharva_founder_developer_portrait.png" alt="Atharva Phatangare"
+            class="team-member-portrait" />
+          Founder & Lead Developer:
+          <span class="name-highlight">Atharva Phatangare</span>
+        </p>
+      </div>
+      <div class="intro-step intro-step-4">
+        <p class="team-member founder">
+          <img src="attached_assets/rushikesh_co-founder_portrait.png" alt="Rushikesh Parhad"
+            class="team-member-portrait" />
+          Co-Founder: <span class="name-highlight">Rushikesh Parhad</span>
+        </p>
+      </div>
+      <div class="intro-step intro-step-5">
+        <p class="team-member founder">
+          <img src="attached_assets/sahil_data_scientist_portrait.png" alt="Sahil Satpute"
+            class="team-member-portrait" />
+          Data Scientist and Analyst:
+          <span class="name-highlight">Sahil Satpute</span>
+        </p>
+      </div>
+      <div class="intro-step intro-step-6">
+        <p class="team-member founder">
+          <img src="attached_assets/shubham_tester_portrait.png" alt="Shubham Pawar" class="team-member-portrait" />
+          Testing & Quality Analyst:
+          <span class="name-highlight">Shubham Pawar</span>
+        </p>
+      </div>
+      <div class="intro-step intro-step-7">
+        <p class="team-member founder">
+          <img src="attached_assets/aryan_designer_portrait.png" alt="Aryan Pansare" class="team-member-portrait" />
+          UI Designer: <span class="name-highlight">Aryan Pansare</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Animation -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader">
+      <span><span></span><span></span><span></span><span></span></span>
+      <div class="base">
+        <span></span>
+        <div class="face"></div>
+      </div>
+    </div>
+    <div class="longfazers">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div class="logout-modal-overlay" id="logoutModal">
+    <div class="logout-modal">
+      <div class="logout-modal-header">
+        <h3>Confirm Logout</h3>
+      </div>
+      <div class="logout-modal-body">
+        <p>Are you sure you want to log out?</p>
+      </div>
+      <div class="logout-modal-actions">
+        <button class="modal-btn modal-btn-cancel" onclick="cancelLogout()">
+          Cancel
+        </button>
+        <button class="modal-btn modal-btn-confirm" onclick="confirmLogout()">
+          Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- College Ended Modal -->
+  <div class="logout-modal-overlay" id="collegeEndedModal">
+    <div class="logout-modal college-ended-modal">
+      <div class="logout-modal-header">
+        <h3>🎓 College Day Ended!</h3>
+      </div>
+      <div class="logout-modal-body">
+        <p id="collegeEndedMessage">All lectures completed for today!</p>
+        <p id="collegeEndedTime" style="
+              font-size: 24px;
+              font-weight: 700;
+              margin-top: 15px;
+              color: var(--primary-green);
+            "></p>
+      </div>
+      <div class="logout-modal-actions">
+        <button class="modal-btn modal-btn-confirm" onclick="closeCollegeEndedModal()">
+          Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Chat Confirmation Modal -->
+  <div class="delete-chat-modal-overlay" id="deleteChatModal">
+    <div class="delete-chat-modal">
+      <div class="delete-chat-modal-header">
+        <h3><i class="ph ph-trash"></i> Delete Chat?</h3>
+      </div>
+      <div class="delete-chat-modal-body">
+        <p>
+          Are you sure you want to delete this chat? This action cannot be
+          undone.
+        </p>
+      </div>
+      <div class="delete-chat-modal-actions">
+        <button class="delete-modal-btn delete-modal-btn-cancel" onclick="cancelDeleteChat()">
+          Cancel
+        </button>
+        <button class="delete-modal-btn delete-modal-btn-confirm" onclick="confirmDeleteChat()">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Schedule Modal -->
+  <div class="schedule-modal-overlay" id="scheduleModal">
+    <div class="schedule-modal">
+      <div class="schedule-modal-header">
+        <h3>📅 Today's Schedule</h3>
+        <button class="schedule-modal-close" onclick="closeScheduleModal()">
+          ✕
+        </button>
+      </div>
+      <div class="schedule-modal-body" id="scheduleModalBody">
+        <div class="schedule-loading">Loading schedule...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="welcome-page" class="page">
+    <div class="floating-tags">
+      <span class="tag tag-1">#Mentoring</span>
+      <span class="tag tag-2">#Training</span>
+      <span class="tag tag-3">#Development</span>
+      <span class="tag tag-4">#Curriculum</span>
+      <span class="tag tag-5">#AVCOE</span>
+    </div>
+
+    <div class="welcome-container">
+      <h1 class="welcome-title">
+        Your Gateway To<br />
+        Unlimited<br />
+        <span class="highlight">Learning With AVCOE</span>
+      </h1>
+      <p class="welcome-subtitle">An Autonomous Institute</p>
+
+      <p class="welcome-text">
+        <strong>For Students by Students</strong>Easy tracking of schedule,
+        and learning progress.
+      </p>
+
+      <button class="btn-primary" onclick="playIntroAnimation()">
+        Get started
+        <div class="icon">
+          <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
+              fill="currentColor"></path>
+          </svg>
+        </div>
+      </button>
+
+      <label class="theme-switch">
+        <input type="checkbox" class="theme-switch__checkbox" onchange="toggleTheme()" />
+        <div class="theme-switch__container">
+          <div class="theme-switch__clouds"></div>
+          <div class="theme-switch__stars-container">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
+              <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z"
+                fill="currentColor"></path>
+            </svg>
+          </div>
+          <div class="theme-switch__circle-container">
+            <div class="theme-switch__sun-moon-container">
+              <div class="theme-switch__moon">
+                <div class="theme-switch__spot"></div>
+                <div class="theme-switch__spot"></div>
+                <div class="theme-switch__spot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div id="login-page" class="page">
+    <div class="login-container">
+      <h1 class="login-title">
+        Welcome to<br />
+        <span class="highlight">TimeZen</span>
+      </h1>
+
+      <p class="login-subtitle">Please fill in your details to continue</p>
+
+      <form class="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="student-name">Student Name</label>
+          <input type="text" id="student-name" class="form-input" placeholder="Enter your full name" />
+        </div>
+
+        <div class="form-group">
+          <label for="branch">Branch</label>
+          <div class="custom-select">
+            <div class="select-header" onclick="toggleDropdown('branch')">
+              <span class="select-value" data-placeholder="Select your branch"></span>
+              <span class="select-arrow">▼</span>
+            </div>
+            <div class="select-options" id="branch-options">
+              <div class="select-option" onclick="selectOption('branch', 'AI & DS')">
+                AI & DS
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'Computer Engineering')">
+                Computer Engineering
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'Electrical Engineering')">
+                Electrical Engineering
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'Mechanical Engineering')">
+                Mechanical Engineering
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'Civil Engineering')">
+                Civil Engineering
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'ECE')">
+                ECE
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'E&TC')">
+                E&TC
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'IT')">
+                IT
+              </div>
+              <div class="select-option" onclick="selectOption('branch', 'Automation & Robotics')">
+                Automation & Robotics
+              </div>
+            </div>
+            <input type="hidden" id="branch" name="branch" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="division">Division</label>
+          <div class="custom-select">
+            <div class="select-header" onclick="toggleDropdown('division')">
+              <span class="select-value" data-placeholder="Select your division"></span>
+              <span class="select-arrow">▼</span>
+            </div>
+            <div class="select-options" id="division-options">
+              <div class="select-option" onclick="selectOption('division', 'A')">
+                A
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'B')">
+                B
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'C')">
+                C
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'D')">
+                D
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'E')">
+                E
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'F')">
+                F
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'G')">
+                G
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'H')">
+                H
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'I')">
+                I
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'J')">
+                J
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'K')">
+                K
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'L')">
+                L
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'M')">
+                M
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'N')">
+                N
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'O')">
+                O
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'P')">
+                P
+              </div>
+              <div class="select-option" onclick="selectOption('division', 'Q')">
+                Q
+              </div>
+            </div>
+            <input type="hidden" id="division" name="division" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="year">Year</label>
+          <input type="text" id="year" class="form-input" value="First Year" readonly />
+        </div>
+
+        <button type="submit" class="btn-primary btn-submit">
+          Continue
+          <div class="icon">
+            <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
+                fill="currentColor"></path>
+            </svg>
+          </div>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Page: ID Card Upload -->
+  <div id="auth-page" class="page">
+    <div class="login-container">
+      <h1 class="login-title">
+        Verify Your<br />
+        <span class="highlight">Identity</span>
+      </h1>
+
+      <p class="login-subtitle">Take a photo or upload your college ID card for verification</p>
+
+      <!-- Upload / Camera area -->
+      <div class="id-upload-area" id="idUploadArea" onclick="document.getElementById('idCardInput').click()">
+        <div class="id-upload-placeholder" id="idUploadPlaceholder">
+          <div class="id-upload-icon">🪪</div>
+          <p class="id-upload-label">Tap to capture or upload</p>
+          <p class="id-upload-hint">ID Card photo</p>
+        </div>
+        <img id="idCardPreview" class="id-card-preview" style="display:none;" alt="ID Card Preview" />
+      </div>
+
+      <input type="file" id="idCardInput" accept="image/*" capture="environment" style="display:none;" onchange="handleIDCardSelected(event)" />
+
+      <button class="btn-primary" id="submitVerificationBtn" onclick="handleIDCardSubmit()" style="display:none; margin-bottom:20px;">
+        Submit for Verification
+        <div class="icon">
+          <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="currentColor"></path>
+          </svg>
+        </div>
+      </button>
+
+      <button class="id-retake-btn" id="retakeBtn" onclick="retakeIDCard()" style="display:none;">
+        📷 Retake Photo
+      </button>
+    </div>
+  </div>
+
+  <!-- Verification Pending / Rejected Page -->
+  <div id="verification-pending-page" class="page">
+    <div class="verification-pending-container">
+      <div class="verification-icon-wrap" id="verificationIconWrap">
+        <span class="verification-icon-emoji" id="verificationEmoji">⏳</span>
+      </div>
+      <h1 class="verification-title" id="verificationTitle">Verification in Process</h1>
+      <p class="verification-desc" id="verificationDesc">
+        Your ID card has been submitted. Our team is reviewing it — this usually takes a short while. You'll get access as soon as an admin approves your request.
+      </p>
+      <div class="verification-status-badge" id="verificationBadge">
+        <span id="verificationBadgeText">🔄 Pending Review</span>
+      </div>
+      <p class="verification-hint" id="verificationHint">Please check back later or keep this screen open.</p>
+      <button class="btn-primary" id="resubmitBtn" onclick="resubmitVerification()" style="display:none; margin-top: 24px;">
+        Re-submit ID Card
+        <div class="icon">
+          <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+          </svg>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div id="home-page" class="page">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="welcome-text">
+          <div class="greeting">Welcome back,</div>
+          <div class="name-clock-wrapper">
+            <div class="name-text">Student!</div>
+            <div class="clock-display" id="headerClock">
+              <span class="clock-time" id="headerTime"></span>
+              <span class="clock-date" id="headerDate"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="notification-backdrop" id="notificationBackdrop" onclick="closeNotifications()"></div>
+        <button class="icon-btn notification-btn" onclick="toggleNotifications()">
+          <i class="ph ph-bell"></i>
+          <span class="notification-badge" id="notificationBadge" style="display: none">0</span>
+        </button>
+        <div class="notification-dropdown" id="notificationDropdown">
+          <div class="notification-header">
+            <h4>Notifications</h4>
+            <button class="mark-all-read" onclick="markAllNoticesAsRead()">
+              Mark all as read
+            </button>
+          </div>
+          <div class="notifications-list" id="notificationsList">
+            <div class="notification-empty">
+              <p>No notifications</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-backdrop" id="profileBackdrop" onclick="toggleProfileMenu()"></div>
+        <div class="profile-container">
+          <div class="profile-pic" onclick="toggleProfileMenu()" style="cursor: pointer">
+            <i class="ph ph-user"></i>
+          </div>
+          <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-section">
+              <button class="profile-dropdown-item" onclick="openProfilePage()">
+                <span class="item-icon"><i class="ph ph-user-circle-gear"></i></span>
+                <span class="item-label">Profile</span>
+                <span class="item-arrow">›</span>
+              </button>
+              <button class="profile-dropdown-item" onclick="openAboutPage()">
+                <span class="item-icon"><i class="ph ph-info"></i></span>
+                <span class="item-label">About</span>
+                <span class="item-arrow">›</span>
+              </button>
+              <button class="profile-dropdown-item" onclick="openGithubPage()">
+                <span class="item-icon"><i class="ph ph-github-logo"></i></span>
+                <span class="item-label">Github</span>
+                <span class="item-arrow">›</span>
+              </button>
+              <button class="profile-dropdown-item" onclick="openSettingsPage()">
+                <span class="item-icon"><i class="ph ph-gear"></i></span>
+                <span class="item-label">Settings</span>
+                <span class="item-arrow">›</span>
+              </button>
+            </div>
+            <div class="profile-dropdown-section">
+              <button class="profile-dropdown-item logout-item" onclick="handleLogout()">
+                <div class="logout-icon-container">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" height="25px" width="25px">
+                    <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" fill="#F44336"></path>
+                    <path
+                      d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z"
+                      fill="#F44336"></path>
+                  </svg>
+                </div>
+                <p class="logout-text">Log Out</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3 class="section-title">Dashboard</h3>
+      </div>
+      <div class="quick-actions-row">
+        <button class="qa-btn active" onclick="goToPage('timeline')">
+          <i class="ph ph-calendar-blank"></i> Timetable
+        </button>
+        <button class="qa-btn purple" onclick="goToPage('track-progress')">
+          <i class="ph ph-chart-line-up"></i> Progress
+        </button>
+        <button class="qa-btn icon-only music-btn on" onclick="toggleDashboardMusic(this)">
+          <i class="ph ph-music-note"></i>
+          <div class="strike-line"></div>
+          <div class="music-spectrum">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+        </button>
+      </div>
+      <div class="next-class-card">
+        <div class="card-header">
+          <div class="class-title-group">
+            <h2>Science Class In 20 Minutes</h2>
+          </div>
+          <div class="class-count">0/0</div>
+        </div>
+        <div class="glow-control-container">
+          <i class="ph ph-lightbulb"></i>
+          <input type="range" id="glowSlider" class="glow-slider" min="0" max="100" value="50"
+            oninput="updateGlowIntensity(this.value)" />
+          <div
+            style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; margin-left: auto;">
+            <span class="class-time"
+              style="font-size: 14px; font-weight: 600; min-width: 45px; text-align: right; color: #ffffff;">18:00</span>
+            <span class="teacher-name" style="font-size: 11px; color: #8e8e93; margin-top: 2px;">Robert K. Thomas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"
+        style="margin-top: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="section-title">Your Hub</h3>
+        <span style="color: #7C3AED; font-size: 14px; font-weight: 600; cursor: pointer;">All</span>
+      </div>
+
+      <div class="quick-actions-row" style="justify-content: center;">
+        <button class="qa-btn" onclick="goToPage('task-manager')">
+          <i class="ph ph-target"></i> Focus
+        </button>
+        <button class="qa-btn purple" onclick="goToPage('zen-ai')">
+          <i class="ph ph-sparkle"></i> ZEN AI
+        </button>
+      </div>
+
+      <div class="devices-grid">
+        <div class="device-card dark" onclick="window.location.href='video-lectures.html'">
+          <div class="device-icon">
+            <i class="ph ph-video-camera"></i>
+          </div>
+          <div class="device-toggle">
+            <div class="toggle-pill">
+              <i class="ph ph-power"></i>
+            </div>
+          </div>
+          <div class="device-info">
+            <h4>Video<br />Lectures</h4>
+            <p>Watch & Learn</p>
+          </div>
+        </div>
+
+        <div class="device-card purple" onclick="goToPage('community')">
+          <div class="device-icon">
+            <i class="ph ph-chats-teardrop"></i>
+          </div>
+          <div class="device-toggle active">
+            <div class="toggle-pill">
+              <i class="ph ph-power"></i>
+            </div>
+          </div>
+          <div class="device-info">
+            <h4>Community<br />Doubts</h4>
+            <p id="communityDivisionTag">Your Division</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="task-manager-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">Focus & Study</h2>
+      <button class="icon-btn">
+        <i class="ph ph-target"></i>
+      </button>
+    </header>
+
+    <div class="container focus-container">
+      <!-- Coins / User Stats -->
+      <div class="focus-stats-card">
+        <div class="stat-box">
+          <i class="ph-fill ph-coin" style="color: #FDCB6E;"></i>
+          <span id="focusCoins">0</span> Coins
+        </div>
+        <div class="stat-box">
+          <i class="ph-fill ph-clock" style="color: #74B9FF;"></i>
+          <span id="focusTotalTime">0h 0m</span>
+        </div>
+      </div>
+
+      <!-- Motivational Quote Hero -->
+      <div class="quote-hero-card">
+        <i class="ph-fill ph-quotes"></i>
+        <p id="motivationalQuote">"Success is not final, failure is not fatal: it is the courage to continue that
+          counts."</p>
+      </div>
+
+      <!-- Pomodoro Timer -->
+      <div class="modern-timer-card">
+        <div class="timer-top-pill">
+          <i class="ph ph-book-open"></i>
+          <span>Reading</span>
+          <i class="ph ph-caret-down"></i>
+        </div>
+
+        <div class="modern-timer-display" onclick="showLockdownOverlay()" style="cursor: pointer;">
+          <svg class="modern-timer-svg" viewBox="0 0 100 100">
+            <circle class="modern-circle-bg" cx="50" cy="50" r="47"></circle>
+            <circle class="modern-circle-progress" cx="50" cy="50" r="47" id="timerProgress"></circle>
+          </svg>
+
+          <div class="timer-glow-container" id="timerGlowContainer">
+            <div class="timer-glow-dot"></div>
+          </div>
+
+          <div class="modern-timer-inner">
+            <i class="ph ph-clock timer-top-icon"></i>
+            <div class="timer-text" id="timerText">25:00</div>
+            <div class="timer-focus-status">
+              <span class="focus-label">FOCUS</span>
+              <div class="focus-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modern-timer-controls">
+          <button class="timer-circle-btn dark-btn" onclick="breakPomodoro()">
+            <div class="btn-icon-wrapper"><i class="ph ph-coffee"></i></div>
+            <span class="btn-label">Break</span>
+          </button>
+          <button class="timer-circle-btn main-btn" id="startTimerBtn" onclick="toggleTimer()">
+            <div class="btn-icon-wrapper"><i class="ph-fill ph-play" id="playPauseIcon"></i></div>
+          </button>
+          <button class="timer-circle-btn dark-btn" onclick="giveUpPomodoro()">
+            <div class="btn-icon-wrapper"><i class="ph ph-check"></i></div>
+            <span class="btn-label">Done</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ranking Section -->
+      <div class="ranking-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h3 style="margin: 0; font-size: 16px; color: var(--white);">🏆 Top Students</h3>
+          <span style="font-size: 12px; color: #8e8e93;">By Study Hours</span>
+        </div>
+        <div class="ranking-list" id="rankingList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus Lockdown Overlay -->
+  <div class="lockdown-overlay" id="lockdownOverlay">
+    <!-- Top Action Bar -->
+    <div class="lockdown-top-bar">
+      <div class="lockdown-task-pill">
+        <span class="lockdown-task-text">Deep Focus</span>
+        <button class="lockdown-close-btn" onclick="closeLockdownOverlay()">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="lockdown-header-text">
+      <h2 class="lockdown-title-main">Focus on a process</h2>
+      <h2 class="lockdown-title-name" id="lockdownStudentName">Student!</h2>
+    </div>
+
+    <!-- Timer -->
+    <div class="lockdown-timer-huge" id="lockdownTimer">25:00</div>
+
+    <!-- Tick marks arc graphic -->
+    <div class="lockdown-arc-container">
+      <div class="lockdown-ticks" id="lockdownTicks">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- Motivational Bubbles -->
+    <div class="lockdown-bubbles">
+      <div class="bubble active-bubble">
+        <span id="activeBubbleText">You can do it! 😃</span>
+      </div>
+      <div class="bubble faded-bubble-1">
+        <span>Come on! 🤗</span>
+      </div>
+      <div class="bubble faded-bubble-2">
+        <span>Stay on it 💪</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="track-progress-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-caret-left"></i>
+      </button>
+      <h2 class="page-title">Track Progress</h2>
+      <button class="icon-btn" onclick="toggleTheme()">
+        <i class="ph ph-sparkle"></i>
+      </button>
+    </header>
+
+    <div class="track-progress-container">
+      <div class="attendance-summary-card">
+        <div class="attendance-header">
+          <h3>📊 Overall Attendance</h3>
+          <span class="attendance-percentage">87.5%</span>
+        </div>
+        <div class="attendance-progress-bar">
+          <div class="attendance-progress-fill" style="width: 87.5%"></div>
+        </div>
+        <div class="attendance-stats">
+          <div class="stat-item">
+            <span class="stat-value">105</span>
+            <span class="stat-label">Present</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">15</span>
+            <span class="stat-label">Absent</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">120</span>
+            <span class="stat-label">Total</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="performance-card">
+        <h3>🎯 Performance Overview</h3>
+        <div class="performance-grid">
+          <div class="performance-item">
+            <div class="performance-icon">📈</div>
+            <div class="performance-details">
+              <span class="performance-label">Current GPA</span>
+              <span class="performance-value">8.4/10</span>
+            </div>
+          </div>
+          <div class="performance-item">
+            <div class="performance-icon">⏱️</div>
+            <div class="performance-details">
+              <span class="performance-label">Study Hours (Week)</span>
+              <span class="performance-value">24.5 hrs</span>
+            </div>
+          </div>
+          <div class="performance-item">
+            <div class="performance-icon">🏆</div>
+            <div class="performance-details">
+              <span class="performance-label">Rank in Class</span>
+              <span class="performance-value">12/60</span>
+            </div>
+          </div>
+          <div class="performance-item">
+            <div class="performance-icon">📝</div>
+            <div class="performance-details">
+              <span class="performance-label">Assignments Done</span>
+              <span class="performance-value">18/20</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="syllabus-section">
+        <h3>📚 Syllabus Completion</h3>
+
+        <div class="subject-progress-grid">
+          <div class="subject-progress-card">
+            <div class="subject-header">
+              <div class="subject-info">
+                <i class="ph ph-brain"></i>
+                <span class="subject-name">Mathematics</span>
+              </div>
+              <span class="completion-percentage">92%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: 92%; background: #10b981"></div>
+            </div>
+            <div class="subject-details">
+              <span>23/25 Topics Completed</span>
+            </div>
+          </div>
+
+          <div class="subject-progress-card">
+            <div class="subject-header">
+              <div class="subject-info">
+                <i class="ph ph-cpu"></i>
+                <span class="subject-name">Physics</span>
+              </div>
+              <span class="completion-percentage">78%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: 78%; background: #3b82f6"></div>
+            </div>
+            <div class="subject-details">
+              <span>18/23 Topics Completed</span>
+            </div>
+          </div>
+
+          <div class="subject-progress-card">
+            <div class="subject-header">
+              <div class="subject-info">
+                <i class="ph ph-flask"></i>
+                <span class="subject-name">Chemistry</span>
+              </div>
+              <span class="completion-percentage">85%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: 85%; background: #8b5cf6"></div>
+            </div>
+            <div class="subject-details">
+              <span>17/20 Topics Completed</span>
+            </div>
+          </div>
+
+          <div class="subject-progress-card">
+            <div class="subject-header">
+              <div class="subject-info">
+                <i class="ph ph-code"></i>
+                <span class="subject-name">Programming</span>
+              </div>
+              <span class="completion-percentage">95%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: 95%; background: #f59e0b"></div>
+            </div>
+            <div class="subject-details">
+              <span>19/20 Topics Completed</span>
+            </div>
+          </div>
+
+          <div class="subject-progress-card">
+            <div class="subject-header">
+              <div class="subject-info">
+                <i class="ph ph-chat-dots"></i>
+                <span class="subject-name">English</span>
+              </div>
+              <span class="completion-percentage">70%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: 70%; background: #ef4444"></div>
+            </div>
+            <div class="subject-details">
+              <span>14/20 Topics Completed</span>
+            </div>
+          </div>
+
+          <div class="subject-progress-card">
+            <div class="subject-header">
+              <div class="subject-info">
+                <i class="ph ph-gear"></i>
+                <span class="subject-name">Engineering Graphics</span>
+              </div>
+              <span class="completion-percentage">88%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: 88%; background: #06b6d4"></div>
+            </div>
+            <div class="subject-details">
+              <span>15/17 Topics Completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-streak-card">
+        <h3>🔥 Study Streak</h3>
+        <div class="streak-info">
+          <div class="streak-count">
+            <span class="streak-number">12</span>
+            <span class="streak-label">Days</span>
+          </div>
+          <div class="streak-calendar">
+            <div class="streak-day active">M</div>
+            <div class="streak-day active">T</div>
+            <div class="streak-day active">W</div>
+            <div class="streak-day active">T</div>
+            <div class="streak-day active">F</div>
+            <div class="streak-day active">S</div>
+            <div class="streak-day">S</div>
+          </div>
+        </div>
+        <p class="streak-message">Keep it up! You're on a great streak 🎉</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="timeline-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">Schedule Timetable</h2>
+      <button class="icon-btn" onclick="goToPage('master-timetable')">
+        <i class="ph ph-calendar-dots"></i>
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="week-selector"></div>
+      <div class="timeline"></div>
+    </div>
+  </div>
+
+  <div id="master-timetable-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" id="masterBackBtn" onclick="goToPage('timeline')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title" id="masterPageTitle">Master Timetable</h2>
+      <button class="icon-btn">
+        <i class="ph ph-calendar-check"></i>
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="master-timetable-header">
+        <h3 class="master-title" id="masterMainTitle">
+          📚 All Division Schedules
+        </h3>
+        <p class="master-subtitle" id="masterSubtitle">
+          Select a day to view divisions
+        </p>
+      </div>
+
+      <div class="master-day-selector">
+        <button class="master-day-btn active" data-day="MON" onclick="handleMasterDayChange('MON')">
+          Mon
+        </button>
+        <button class="master-day-btn" data-day="TUE" onclick="handleMasterDayChange('TUE')">
+          Tue
+        </button>
+        <button class="master-day-btn" data-day="WED" onclick="handleMasterDayChange('WED')">
+          Wed
+        </button>
+        <button class="master-day-btn" data-day="THU" onclick="handleMasterDayChange('THU')">
+          Thu
+        </button>
+        <button class="master-day-btn" data-day="FRI" onclick="handleMasterDayChange('FRI')">
+          Fri
+        </button>
+        <button class="master-day-btn" data-day="SAT" onclick="handleMasterDayChange('SAT')">
+          Sat
+        </button>
+      </div>
+
+      <div class="master-content-area" id="masterContentArea">
+        <div class="divisions-grid" id="divisionsGrid"></div>
+        <div class="division-schedule-view" id="divisionScheduleView" style="display: none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Study Materials Subjects Page -->
+  <div id="study-materials-subjects-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">Study Materials</h2>
+      <div style="width: 46px;"></div>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Select Subject</h3>
+      </div>
+      <div class="subjects-materials-grid" id="subjectsMaterialsGrid">
+        <div class="notification-empty">
+          <p>Loading subjects...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subject Materials Detail Page -->
+  <div id="subject-materials-detail-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('study-materials-subjects')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title" id="subjectMaterialsTitle">Subject Materials</h2>
+      <button class="icon-btn">
+        <i class="ph ph-file-text"></i>
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="subject-materials-detail-grid" id="subjectMaterialsDetailGrid">
+        <div class="notification-empty">
+          <p>Loading materials...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Manager Page -->
+  <div id="task-manager-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">Task Manager</h2>
+      <div style="width: 46px;"></div>
+    </header>
+
+    <div class="container">
+      <div class="assignments-filter-section">
+        <button class="filter-chip active" onclick="filterTasks('all')">
+          All
+        </button>
+        <button class="filter-chip" onclick="filterTasks('pending')">
+          Pending
+        </button>
+        <button class="filter-chip" onclick="filterTasks('completed')">
+          Completed
+        </button>
+      </div>
+
+      <div class="tasks-grid" id="tasksGrid">
+        <div class="notification-empty">
+          <p>No tasks yet. Click + to add a new task!</p>
+        </div>
+      </div>
+
+      <!-- Floating Action Button for Tasks -->
+      <button class="task-fab" onclick="openAddTaskModal()">
+        <i class="ph ph-plus"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div class="logout-modal-overlay" id="taskModal">
+    <div class="logout-modal premium-modal" style="max-width: 500px">
+      <div class="logout-modal-header premium-modal-header">
+        <h3 id="taskModalTitle">Add Task</h3>
+      </div>
+      <div class="logout-modal-body premium-modal-body">
+        <form id="taskForm" onsubmit="saveTask(event)" class="premium-form">
+          <div class="form-group-premium">
+            <label for="task-title">Task Title</label>
+            <input type="text" id="task-title" class="premium-input" placeholder="What needs to be done?" required
+              maxlength="100" />
+          </div>
+
+          <div class="form-group-premium">
+            <label for="task-description">Description (Optional)</label>
+            <textarea id="task-description" class="premium-input" placeholder="Add some details..." rows="3"
+              maxlength="300" style="resize: none; min-height: 100px"></textarea>
+          </div>
+
+          <div class="form-row-premium">
+            <div class="form-group-premium half">
+              <label for="task-priority">Priority</label>
+              <select id="task-priority" class="premium-input select-premium">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div class="form-group-premium half">
+              <label for="task-due-date">Due Date</label>
+              <input type="date" id="task-due-date" class="premium-input" />
+            </div>
+          </div>
+
+          <input type="hidden" id="task-id" />
+
+          <div class="premium-modal-actions">
+            <button type="button" class="premium-btn secondary" onclick="closeTaskModal()">
+              Cancel
+            </button>
+            <button type="submit" class="premium-btn primary">
+              Save Task
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assignments Page -->
+  <div id="assignments-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">Assignments</h2>
+      <div style="width: 46px;"></div>
+    </header>
+
+    <div class="container">
+      <div class="assignments-filter-section">
+        <button class="filter-chip active" onclick="filterAssignments('all')">
+          All
+        </button>
+        <button class="filter-chip" onclick="filterAssignments('pending')">
+          Pending
+        </button>
+        <button class="filter-chip" onclick="filterAssignments('completed')">
+          Completed
+        </button>
+      </div>
+
+      <div class="assignments-grid" id="assignmentsGrid">
+        <div class="notification-empty">
+          <p>Loading assignments...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="profile-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">My Profile</h2>
+      <button class="icon-btn" onclick="toggleEditMode()">
+        <i class="ph ph-pencil-simple" id="editIcon"></i>
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="profile-header-section">
+        <div class="profile-photo-container">
+          <div class="profile-photo" id="profilePhoto">
+            <i class="ph ph-user"></i>
+          </div>
+          <button class="photo-edit-btn" id="photoEditBtn" onclick="openPhotoSelector()" style="display: none">
+            <i class="ph ph-camera"></i>
+          </button>
+          <input type="file" id="photoInput" accept="image/*" style="display: none"
+            onchange="handlePhotoUpload(event)" />
+        </div>
+
+        <div class="profile-name-section">
+          <h2 class="profile-display-name" id="profileDisplayName">
+            Student Name
+          </h2>
+          <input type="text" class="profile-edit-name" id="profileEditName" style="display: none"
+            placeholder="Enter your name" />
+        </div>
+      </div>
+
+      <div class="profile-info-card">
+        <h3 class="info-card-title">Student Information</h3>
+        <div class="info-item">
+          <span class="info-label">Branch</span>
+          <span class="info-value" id="profileBranch">-</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Division</span>
+          <span class="info-value" id="profileDivision">-</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Year</span>
+          <span class="info-value" id="profileYear">-</span>
+        </div>
+      </div>
+
+      <div class="profile-actions" id="profileActions" style="display: none">
+        <button class="btn-primary" onclick="saveProfileChanges()">
+          Save Changes
+          <div class="icon">
+            <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="currentColor"></path>
+            </svg>
+          </div>
+        </button>
+        <button class="btn-secondary" onclick="cancelProfileEdit()">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="zen-ai-page" class="page">
+    <div class="zen-ai-loading-overlay" id="zenAILoadingOverlay">
+      <div class="zen-ai-loading-content">
+        <div class="ai-pulse-container">
+          <div class="ai-pulse-ring"></div>
+          <div class="ai-pulse-ring"></div>
+          <div class="ai-pulse-ring"></div>
+          <div class="ai-core">
+            <i class="ph-fill ph-sparkle"></i>
+          </div>
+        </div>
+        <h2 class="zen-ai-loading-text">ZEN AI <span class="loading-dots">is thinking...</span></h2>
+      </div>
+    </div>
+
+    <header class="app-header zen-ai-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-caret-left"></i>
+      </button>
+      <div class="zen-ai-header-title-group">
+        <div class="zen-ai-header-avatar">
+          <i class="ph-fill ph-asterisk"></i>
+        </div>
+        <div class="zen-ai-header-text">
+          <h2 class="page-title">ZEN AI</h2>
+          <span class="zen-ai-header-subtitle">Your intelligent companion</span>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="toggleChatHistory()">
+        <i class="ph ph-dots-three-vertical"></i>
+      </button>
+    </header>
+
+    <div class="zen-ai-container">
+      <!-- Spotlight Effect -->
+      <div class="zen-ai-spotlight"></div>
+      <!-- Chat History Sidebar -->
+      <div class="chat-history-sidebar" id="chatHistorySidebar">
+        <div class="chat-history-header">
+          <h3>Chat History</h3>
+          <button class="btn-close-history" onclick="toggleChatHistory()">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+        <div class="chat-history-list" id="chatHistoryList">
+          <div class="empty-history">
+            <p>No chat history yet</p>
+          </div>
+        </div>
+        <button class="btn-new-chat" onclick="startNewChat()">
+          <i class="ph ph-plus"></i> New Chat
+        </button>
+      </div>
+      <div class="chat-history-backdrop" id="chatHistoryBackdrop" onclick="toggleChatHistory()"></div>
+
+      <div class="zen-ai-welcome" id="zenAIWelcome">
+        <div class="zen-ai-welcome-icon">
+          <i class="ph-fill ph-asterisk"></i>
+        </div>
+        <h2 class="zen-ai-welcome-title">ZEN AI</h2>
+        <p class="zen-ai-welcome-text" style="color: #FFFFFF;">
+          Your intelligent study companion. Ask me anything about your
+          courses, schedules, or study tips!
+        </p>
+        <div class="zen-ai-suggestions">
+          <button class="suggestion-chip" onclick="sendSuggestion('Give me study tips for exams')">
+            📚 Study Tips
+          </button>
+          <button class="suggestion-chip" onclick="sendSuggestion('How can I improve my productivity?')">
+            ⚡ Productivity Tips
+          </button>
+        </div>
+      </div>
+
+      <div class="zen-ai-chat-messages" id="zenAIChatMessages"></div>
+
+      <div class="zen-ai-input-container">
+        <div class="zen-ai-input-wrapper">
+          <textarea class="zen-ai-input" id="zenAIInput" placeholder="Send message..."
+            onkeypress="handleZenAIKeyPress(event)" onpaste="handleZenAIPaste(event)" rows="1"
+            accept-charset="UTF-8"></textarea>
+          <div class="zen-ai-input-actions">
+            <button class="zen-ai-action-btn" id="zenAIMicBtn">
+              <i class="ph ph-microphone"></i>
+            </button>
+            <button class="zen-ai-send-btn" onclick="sendZenAIMessage()">
+              <i class="ph-fill ph-paper-plane-tilt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Notice Popup -->
+  <div class="notice-popup-overlay" id="noticePopup">
+    <div class="notice-popup" id="noticePopupContainer">
+      <div class="notice-popup-header" id="noticePopupHeader">
+        <h3 id="noticePopupBadge">📢 Notice</h3>
+      </div>
+      <div class="notice-popup-body">
+        <h4 id="noticePopupTitle"></h4>
+        <p id="noticePopupContent"></p>
+        <div id="noticePopupAttachment" class="notice-popup-attachment"></div>
+      </div>
+      <button class="notice-popup-btn" id="noticePopupBtn" onclick="closeNoticePopup()">
+        ✓ Got it!
+      </button>
+    </div>
+  </div>
+
+  <!-- Community Page -->
+  <div id="community-page" class="page">
+    <header class="app-header">
+      <button class="icon-btn" onclick="goToPage('home')">
+        <i class="ph ph-arrow-fat-left"></i>
+      </button>
+      <h2 class="page-title">Community Doubts</h2>
+      <div class="division-tag-header" id="communityFilterTag">
+        <i class="ph ph-users-three"></i>
+        <span id="communityFilterText">Loading...</span>
+      </div>
+    </header>
+
+    <div class="community-chat-container">
+      <div class="doubts-feed" id="doubtsFeed">
+        <div class="doubts-loading">
+          <div class="spinner"></div>
+          <p>Loading doubts...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="community-input-section">
+      <div class="attached-files-preview" id="attachedFilesPreview"></div>
+      <div class="community-input-bar">
+        <button class="attach-btn" onclick="document.getElementById('communityFileInput').click()">
+          <i class="ph ph-paperclip"></i>
+        </button>
+        <input type="file" id="communityFileInput" accept="image/*,.pdf" multiple style="display: none"
+          onchange="handleCommunityFileSelect(event)" />
+        <input type="text" id="communityDoubtInput" class="community-text-input" placeholder="Ask your doubt..."
+          maxlength="500" />
+        <button class="send-btn" onclick="sendDoubtFromInput()">
+          <i class="ph ph-paper-plane-tilt"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Doubt Modal -->
+  <div class="view-doubt-modal-overlay" id="viewDoubtModal">
+    <div class="view-doubt-modal">
+      <div class="view-doubt-header">
+        <h3 id="viewDoubtTitle">Doubt Details</h3>
+        <button class="modal-close-btn" onclick="closeViewDoubtModal()">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div class="view-doubt-body" id="viewDoubtBody">
+        <div class="doubt-details-loading">
+          <div class="spinner"></div>
+          <p>Loading...</p>
+        </div>
+      </div>
+      <div class="view-doubt-reply-section">
+        <textarea id="replyText" class="reply-textarea" placeholder="Write your response..." rows="3"></textarea>
+        <button class="reply-btn" onclick="submitReply()">
+          <i class="ph ph-paper-plane-tilt"></i>
+          Reply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="confirm-modal-overlay" id="confirmDeleteModal">
+    <div class="confirm-modal">
+      <div class="confirm-modal-icon">
+        <i class="ph ph-trash"></i>
+      </div>
+      <h3 class="confirm-modal-title" id="confirmModalTitle">
+        Delete Doubt?
+      </h3>
+      <p class="confirm-modal-message" id="confirmModalMessage">
+        This action cannot be undone. Are you sure you want to delete this
+        doubt?
+      </p>
+      <div class="confirm-modal-actions">
+        <button class="confirm-modal-btn cancel-btn" onclick="closeConfirmModal()">
+          <i class="ph ph-x"></i>
+          Cancel
+        </button>
+        <button class="confirm-modal-btn delete-btn" id="confirmDeleteBtn">
+          <i class="ph ph-trash"></i>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Bottom Navigation Bar -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bottom-nav-item active" data-page="home" onclick="goToPage('home')">
+      <i class="ph ph-house"></i>
+      <span class="bottom-nav-label">Home</span>
+    </button>
+    <button class="bottom-nav-item" data-page="study-materials-subjects" onclick="goToPage('study-materials-subjects')"
+      style="position: relative">
+      <i class="ph ph-backpack"></i>
+      <span class="notification-badge course-card-badge" id="studyMaterialsBadge"
+        style="display: none; position: absolute; top: 2px; right: 8px;">0</span>
+      <span class="bottom-nav-label">Materials</span>
+    </button>
+    <button class="bottom-nav-item" data-page="assignments" onclick="goToPage('assignments')"
+      style="position: relative">
+      <i class="ph ph-notebook"></i>
+      <span class="notification-badge course-card-badge" id="assignmentsBadge"
+        style="display: none; position: absolute; top: 2px; right: 8px;">0</span>
+      <span class="bottom-nav-label">Homework</span>
+    </button>
+    <button class="bottom-nav-item" data-page="task-manager" onclick="goToPage('task-manager')"
+      style="position: relative">
+      <i class="ph ph-check-square"></i>
+      <span class="notification-badge course-card-badge" id="tasksBadge"
+        style="display: none; position: absolute; top: 2px; right: 8px;">0</span>
+      <span class="bottom-nav-label">Tasks</span>
+    </button>
+    <button class="bottom-nav-item" data-page="community" onclick="goToPage('community')">
+      <i class="ph ph-users-three"></i>
+      <span class="bottom-nav-label">Community</span>
+    </button>
+  </nav>
+
+  <!-- custom confirmation modal -->
+  <div class="logout-modal-overlay" id="customConfirmModal">
+    <div class="logout-modal premium-modal" style="max-width: 400px">
+      <div class="logout-modal-header premium-modal-header">
+        <h3 id="customConfirmTitle">Are you sure?</h3>
+      </div>
+      <div class="logout-modal-body premium-modal-body" style="text-align: center; padding: 30px !important;">
+        <p id="customConfirmMessage" style="color: #8E8E93; font-size: 16px; margin-bottom: 24px; line-height: 1.5;">Do
+          you really want to delete this task? This action cannot be undone.</p>
+        <div class="premium-modal-actions">
+          <button type="button" class="premium-btn secondary" onclick="closeCustomConfirm()">
+            Cancel
+          </button>
+          <button type="button" class="premium-btn primary" id="customConfirmBtn"
+            style="background: #EF4444 !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="fcm-client.js"></script>
+  <script src="script.js"></script>
+  <script type="module" src="video-lectures-script.js"></script>
+</body>
+
+</html>

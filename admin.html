@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Panel - TimeZen</title>
+  <link href="style.css" rel="stylesheet" />
+  <link href="admin-style.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase CDN Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/style.css">
+</head>
+
+<body>
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Admin Login Page -->
+  <div id="admin-login" class="admin-page">
+    <div class="admin-login-container">
+      <h1 class="admin-title">
+        Admin Panel<br />
+        <span class="highlight">TimeZen</span>
+      </h1>
+      <p class="admin-subtitle">Enter admin credentials to continue</p>
+      <form class="admin-login-form" onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label for="admin-username">Username</label>
+          <input type="text" id="admin-username" class="form-input" placeholder="Enter admin username"
+            autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" class="form-input" placeholder="Enter admin password" />
+        </div>
+        <button type="submit" class="btn-primary btn-submit">
+          Login
+          <div class="icon">
+            <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
+                fill="currentColor"></path>
+            </svg>
+          </div>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard - Main Menu -->
+  <div id="admin-dashboard" class="admin-page">
+    <header class="app-header">
+      <h2 class="page-title">Admin Panel</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="admin-menu-grid">
+        <div class="admin-menu-card" onclick="goToAdminPage('schedule-manager')">
+          <div class="menu-icon">📚</div>
+          <div class="menu-title">Set Schedules</div>
+          <div class="menu-description">Manage division schedules and timetables</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('post-notice')">
+          <div class="menu-icon">📢</div>
+          <div class="menu-title">Post Notice</div>
+          <div class="menu-description">Send notices and announcements to students</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('post-holiday')">
+          <div class="menu-icon">🎉</div>
+          <div class="menu-title">Post Holiday</div>
+          <div class="menu-description">Manage college holidays and breaks</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('groq-settings')">
+          <div class="menu-icon">🤖</div>
+          <div class="menu-title">Zen AI Settings</div>
+          <div class="menu-description">Configure Groq API for AI chat</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('backpack-manager')">
+          <div class="menu-icon">🎒</div>
+          <div class="menu-title">Backpack</div>
+          <div class="menu-description">Manage division resources and materials</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('version-manager')">
+          <div class="menu-icon">🔄</div>
+          <div class="menu-title">Version Control</div>
+          <div class="menu-description">Control app version and force user logout</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('intro-music')">
+          <div class="menu-icon">🎵</div>
+          <div class="menu-title">Intro Music</div>
+          <div class="menu-description">Upload and manage animation intro music</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('assignment-manager')">
+          <div class="menu-icon">📝</div>
+          <div class="menu-title">Assignments</div>
+          <div class="menu-description">Upload and manage student assignments</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('video-lectures-manager')">
+          <div class="menu-icon">🎬</div>
+          <div class="menu-title">Video Lectures</div>
+          <div class="menu-description">Upload and manage video lectures by subject</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('youtube-api-settings')">
+          <div class="menu-icon">🔑</div>
+          <div class="menu-title">YouTube API Config</div>
+          <div class="menu-description">Configure YouTube Data API v3 key</div>
+        </div>
+
+        <div class="admin-menu-card" onclick="goToAdminPage('app-music-manager')">
+          <div class="menu-icon">🎶</div>
+          <div class="menu-title">App Music Library</div>
+          <div class="menu-description">Add and manage background music for the app</div>
+        </div>
+
+        <div class="admin-menu-card verification-menu-card" onclick="goToAdminPage('student-verifications')">
+          <div class="menu-icon">🪪</div>
+          <div class="menu-title">Student Verifications <span class="pending-badge" id="verificationPendingBadge" style="display:none;"></span></div>
+          <div class="menu-description">Review and approve student ID card submissions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Verifications Page -->
+  <div id="student-verifications" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Student Verifications</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <!-- Filter Tabs -->
+      <div class="verification-filter-tabs">
+        <button class="filter-tab active" onclick="setVerificationFilter('pending')" id="tab-pending">🔄 Pending</button>
+        <button class="filter-tab" onclick="setVerificationFilter('approved')" id="tab-approved">✅ Approved</button>
+        <button class="filter-tab" onclick="setVerificationFilter('rejected')" id="tab-rejected">❌ Rejected</button>
+      </div>
+
+      <div id="verificationsList" class="verifications-list">
+        <div class="verification-empty-state">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ID Card Lightbox Modal -->
+  <div class="id-lightbox-overlay" id="idLightboxOverlay" onclick="closeIDLightbox()">
+    <img id="idLightboxImg" class="id-lightbox-img" alt="ID Card" />
+    <button class="id-lightbox-close" onclick="closeIDLightbox()">✕</button>
+  </div>
+
+  <!-- Reject Reason Modal -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>❌ Reject Verification</h3>
+        <button class="modal-close" onclick="closeRejectModal()">✕</button>
+      </div>
+      <div class="modal-form">
+        <div class="form-group">
+          <label for="rejectReasonInput">Rejection Reason (optional)</label>
+          <input type="text" id="rejectReasonInput" class="form-input" placeholder="e.g., Photo is blurry, not an AVCOE ID" />
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn modal-btn-cancel" onclick="closeRejectModal()">Cancel</button>
+          <button class="modal-btn modal-btn-confirm" style="background:#FF6B6B;" onclick="confirmRejectStudent()">Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Notice Page -->
+  <div id="post-notice" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Post Notice</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-notice" onclick="openNoticeModal()">
+        <span style="font-size: 24px; margin-right: 8px;">+</span> Create Notice
+      </button>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>Posted Notices</h3>
+      </div>
+      <div class="notices-list" id="noticesList"></div>
+    </div>
+  </div>
+
+  <!-- Groq API Settings Page -->
+  <div id="groq-settings" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Zen AI Settings</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Groq API Configuration</h3>
+      </div>
+
+      <div class="settings-card"
+        style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 30px; margin-bottom: 20px;">
+        <form onsubmit="handleGroqApiSubmit(event)">
+          <div class="form-group">
+            <label for="groq-api-key">Groq API Key</label>
+            <div style="position: relative;">
+              <input type="password" id="groq-api-key" class="form-input"
+                placeholder="Enter your Groq API key (gsk_...)" style="margin-bottom: 10px;" />
+              <span id="api-key-indicator"
+                style="position: absolute; right: 15px; top: 15px; display: none; color: var(--primary-green); font-weight: 700; font-size: 14px;">
+                ✓ Key Set
+              </span>
+            </div>
+            <small style="color: var(--text-secondary); font-size: 13px; display: block; margin-bottom: 15px;">
+              Get your API key from <a href="https://console.groq.com/keys" target="_blank"
+                style="color: var(--primary-blue);">Groq Console</a>
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="groq-model">AI Model</label>
+            <select id="groq-model" class="form-input" style="margin-bottom: 20px;">
+              <option value="llama-3.3-70b-versatile">Zen-Alpha (Recommended)</option>
+              <option value="meta-llama/llama-4-maverick-17b-128e-instruct">Zen-Beta</option>
+              <option value="llama-3.1-8b-instant">Zen-Gamma</option>
+              <option value="groq/compound">Zen-Omega</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary btn-submit">
+            Save Configuration
+            <div class="icon">
+              <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="currentColor"></path>
+              </svg>
+            </div>
+          </button>
+        </form>
+      </div>
+
+      <div class="info-card"
+        style="background: var(--primary-blue); color: var(--white); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 20px;">
+        <h4 style="margin-top: 0; font-size: 18px;">ℹ️ About Groq API</h4>
+        <p style="margin-bottom: 10px; line-height: 1.6;">Groq provides ultra-fast AI inference for the Zen AI chat
+          feature. Your API key will be securely stored in Firebase and used to power intelligent responses.</p>
+        <p style="margin: 0; font-size: 14px; opacity: 0.9;">Current Status: <span id="groq-status">Not
+            Configured</span></p>
+      </div>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>📊 Token Usage Today</h3>
+      </div>
+
+      <div class="token-usage-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div class="usage-card"
+          style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 12px; box-shadow: 4px 4px 0px var(--black); padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h4 style="margin: 0; font-size: 16px; font-weight: 700;">Zen-Alpha</h4>
+            <span style="font-size: 12px; color: var(--text-secondary);">375/day</span>
+          </div>
+          <div style="font-size: 28px; font-weight: 700; color: var(--primary-purple); margin-bottom: 8px;"
+            id="usage-zen-alpha">0</div>
+          <div class="progress-bar" style="height: 8px; background: var(--gray); border-radius: 4px; overflow: hidden;">
+            <div id="progress-zen-alpha"
+              style="height: 100%; background: var(--primary-purple); width: 0%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        <div class="usage-card"
+          style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 12px; box-shadow: 4px 4px 0px var(--black); padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h4 style="margin: 0; font-size: 16px; font-weight: 700;">Zen-Beta</h4>
+            <span style="font-size: 12px; color: var(--text-secondary);">1875/day</span>
+          </div>
+          <div style="font-size: 28px; font-weight: 700; color: var(--primary-green); margin-bottom: 8px;"
+            id="usage-zen-beta">0</div>
+          <div class="progress-bar" style="height: 8px; background: var(--gray); border-radius: 4px; overflow: hidden;">
+            <div id="progress-zen-beta"
+              style="height: 100%; background: var(--primary-green); width: 0%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        <div class="usage-card"
+          style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 12px; box-shadow: 4px 4px 0px var(--black); padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h4 style="margin: 0; font-size: 16px; font-weight: 700;">Zen-Gamma</h4>
+            <span style="font-size: 12px; color: var(--text-secondary);">1875/day</span>
+          </div>
+          <div style="font-size: 28px; font-weight: 700; color: var(--primary-yellow); margin-bottom: 8px;"
+            id="usage-zen-gamma">0</div>
+          <div class="progress-bar" style="height: 8px; background: var(--gray); border-radius: 4px; overflow: hidden;">
+            <div id="progress-zen-gamma"
+              style="height: 100%; background: var(--primary-yellow); width: 0%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        <div class="usage-card"
+          style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 12px; box-shadow: 4px 4px 0px var(--black); padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h4 style="margin: 0; font-size: 16px; font-weight: 700;">Zen-Omega</h4>
+            <span style="font-size: 12px; color: var(--text-secondary);">unlimited</span>
+          </div>
+          <div style="font-size: 28px; font-weight: 700; color: var(--primary-blue); margin-bottom: 8px;"
+            id="usage-zen-omega">0</div>
+          <div class="progress-bar" style="height: 8px; background: var(--gray); border-radius: 4px; overflow: hidden;">
+            <div id="progress-zen-omega"
+              style="height: 100%; background: var(--primary-blue); width: 100%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backpack Manager - Division Cards -->
+  <div id="backpack-manager" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Backpack</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Select Division</h3>
+      </div>
+      <div class="division-grid" id="backpackDivisionGrid"></div>
+    </div>
+  </div>
+
+  <!-- Backpack Division Detail Page -->
+  <div id="backpack-division-detail" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('backpack-manager')">
+        ← Back
+      </button>
+      <h2 class="page-title" id="backpackDivisionTitle">Division A - Backpack</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Subjects</h3>
+        <button class="btn-add-small" onclick="openBackpackSubjectModal()">
+          + Add Subject
+        </button>
+      </div>
+      <div class="subjects-list" id="backpackSubjectsList"></div>
+    </div>
+  </div>
+
+  <!-- Subject Materials Page -->
+  <div id="subject-materials-page" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('backpack-division-detail')">
+        ← Back
+      </button>
+      <h2 class="page-title" id="subjectMaterialsPageTitle">Subject Materials</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-notice" onclick="openAddMaterialModal()">
+        <span style="font-size: 24px; margin-right: 8px;">+</span> Add Material
+      </button>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>Materials</h3>
+      </div>
+      <div class="notices-list" id="subjectMaterialsList"></div>
+    </div>
+  </div>
+
+  <!-- Intro Music Page -->
+  <div id="intro-music" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Intro Music</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Animation Intro Music</h3>
+      </div>
+
+      <div class="settings-card"
+        style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 30px; margin-bottom: 20px;">
+        <form onsubmit="handleIntroMusicUpload(event)">
+          <div class="form-group">
+            <label for="intro-music-file">Upload Intro Music (MP3/Audio)</label>
+            <input type="file" id="intro-music-file" class="form-input" accept="audio/*" required />
+            <small style="color: var(--text-secondary); font-size: 13px; margin-top: 5px; display: block;">
+              Supported: MP3, WAV, OGG. Fade-out effect will be applied automatically.
+            </small>
+          </div>
+
+          <button type="submit" class="btn-primary btn-submit">
+            Upload Music
+            <div class="icon">
+              <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="currentColor"></path>
+              </svg>
+            </div>
+          </button>
+        </form>
+      </div>
+
+      <div class="info-card"
+        style="background: var(--primary-purple); color: var(--white); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 20px;">
+        <h4 style="margin-top: 0; font-size: 18px;">🎵 About Intro Music</h4>
+        <p style="margin-bottom: 10px; line-height: 1.6;">Upload an audio file to replace the animation intro music. The
+          fade-out effect will be automatically applied 2.5 seconds before the animation ends.</p>
+        <p style="margin: 0; font-size: 14px; opacity: 0.9;">Current Status: <span id="intro-music-status">Not
+            Uploaded</span></p>
+      </div>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>📊 Current Music</h3>
+      </div>
+
+      <div
+        style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 12px; box-shadow: 4px 4px 0px var(--black); padding: 20px;">
+        <div id="current-music-info">
+          <p style="margin: 0; font-size: 16px; line-height: 1.6;">
+            <strong>Music:</strong> <span id="current-music-name"
+              style="color: var(--primary-purple); font-weight: 700; font-size: 18px;">Default</span>
+          </p>
+          <p style="margin: 15px 0 0 0; font-size: 14px; color: var(--text-secondary);">
+            Last updated: <span id="music-last-updated">Never</span>
+          </p>
+          <audio id="music-preview" controls style="margin-top: 15px; width: 100%; display: none;"></audio>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Music Manager Page -->
+  <div id="app-music-manager" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">App Music Library</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-notice" onclick="openAppMusicModal()">
+        <span style="font-size: 24px; margin-right: 8px;">+</span> Add Background Music
+      </button>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>Music Library</h3>
+      </div>
+      <div class="notices-list" id="appMusicList"></div>
+    </div>
+  </div>
+
+  <!-- App Music Upload Modal -->
+  <div class="modal-overlay" id="appMusicModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Background Music</h3>
+        <button class="modal-close" onclick="closeAppMusicModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleAppMusicUpload(event)">
+        <div class="form-group">
+          <label for="app-music-title">Track Title</label>
+          <input type="text" id="app-music-title" class="form-input" placeholder="e.g., Chill Beats / Lo-fi" required />
+        </div>
+        <div class="form-group">
+          <label for="app-music-file">Audio File (MP3/Audio)</label>
+          <input type="file" id="app-music-file" class="form-input" accept="audio/*" required />
+          <small style="color: var(--text-secondary); font-size: 12px; margin-top: 5px; display: block;">
+            Upload your tracks for background music playback.
+          </small>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeAppMusicModal()">Cancel</button>
+          <button type="submit" class="modal-btn modal-btn-confirm">Upload Track</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Version Manager Page -->
+  <div id="version-manager" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Version Control</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>App Version Control</h3>
+      </div>
+
+      <div class="settings-card"
+        style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 30px; margin-bottom: 20px;">
+        <form onsubmit="handleVersionUpdate(event)">
+          <div class="form-group">
+            <label for="app-version">Current App Version</label>
+            <div style="position: relative;">
+              <input type="text" id="app-version" class="form-input" placeholder="e.g., 1.0.0, 2.0.1, update-jan-2024"
+                style="margin-bottom: 10px;" />
+            </div>
+            <small style="color: var(--text-secondary); font-size: 13px; display: block; margin-bottom: 15px;">
+              Change this version number to force all users to logout and refresh their app
+            </small>
+          </div>
+
+          <button type="submit" class="btn-primary btn-submit">
+            Update Version
+            <div class="icon">
+              <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="currentColor"></path>
+              </svg>
+            </div>
+          </button>
+        </form>
+      </div>
+
+      <div class="info-card"
+        style="background: var(--primary-yellow); color: var(--black); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 20px; margin-bottom: 20px;">
+        <h4 style="margin-top: 0; font-size: 18px;">⚠️ How Version Control Works</h4>
+        <ul style="margin-bottom: 10px; line-height: 1.8; padding-left: 20px;">
+          <li>When you change the version number, all users will be logged out automatically on their next app visit
+          </li>
+          <li>Users can log back in immediately after logout</li>
+          <li>Device tracking is preserved even after logout</li>
+          <li>Version number can be anything: 1.0.0, 2.0.1, update-jan-2024, etc.</li>
+        </ul>
+      </div>
+
+      <div class="info-card"
+        style="background: var(--primary-blue); color: var(--white); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 20px;">
+        <h4 style="margin-top: 0; font-size: 18px;">📋 When to Use Version Control</h4>
+        <ul style="margin-bottom: 0; line-height: 1.8; padding-left: 20px;">
+          <li><strong>Security updates:</strong> Force logout after fixing security issues</li>
+          <li><strong>Major updates:</strong> Ensure all users get new features</li>
+          <li><strong>Bug fixes:</strong> Clear old cached data that might cause issues</li>
+          <li><strong>Data structure changes:</strong> Reset user data when changing storage format</li>
+        </ul>
+      </div>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>📊 Version Status</h3>
+      </div>
+
+      <div
+        style="background: var(--white); border: var(--border-width) solid var(--black); border-radius: 12px; box-shadow: 4px 4px 0px var(--black); padding: 20px;">
+        <p style="margin: 0; font-size: 16px; line-height: 1.6;">
+          <strong>Current Version:</strong> <span id="current-version-display"
+            style="color: var(--primary-purple); font-weight: 700; font-size: 20px;">Not Set</span>
+        </p>
+        <p style="margin: 15px 0 0 0; font-size: 14px; color: var(--text-secondary);">
+          Last updated: <span id="version-last-updated">Never</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Assignment Manager Page -->
+  <div id="assignment-manager" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Assignment Manager</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-notice" onclick="openAssignmentModal()">
+        <span style="font-size: 24px; margin-right: 8px;">+</span> Create Assignment
+      </button>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>Posted Assignments</h3>
+      </div>
+      <div class="notices-list" id="assignmentsList"></div>
+    </div>
+  </div>
+
+  <!-- Post Holiday Page -->
+  <div id="post-holiday" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Post Holiday</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-notice" onclick="openHolidayModal()">
+        <span style="font-size: 24px; margin-right: 8px;">+</span> Create Holiday
+      </button>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>Posted Holidays</h3>
+      </div>
+      <div class="notices-list" id="holidaysList"></div>
+    </div>
+  </div>
+
+  <!-- Schedule Manager - Division Cards -->
+  <div id="schedule-manager" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Set Schedules</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Select Division</h3>
+      </div>
+      <div class="division-grid" id="divisionGrid"></div>
+    </div>
+  </div>
+
+  <!-- Division Detail Page - Subjects Management -->
+  <div id="division-detail" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('schedule-manager')">
+        ← Back
+      </button>
+      <h2 class="page-title" id="divisionTitle">Division A</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Subjects & Teachers</h3>
+        <button class="btn-add-small" onclick="openSubjectModal()">
+          + Add Subject
+        </button>
+      </div>
+      <div class="subjects-list" id="subjectsList"></div>
+
+      <button class="btn-add-schedule" onclick="goToScheduleSetup()">
+        Add Schedule
+      </button>
+    </div>
+  </div>
+
+  <!-- Day Selection Page -->
+  <div id="day-selection" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="backToDivisionDetail()">
+        ← Back
+      </button>
+      <h2 class="page-title">Select Day</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="day-grid" id="dayGrid"></div>
+    </div>
+  </div>
+
+  <!-- Day Schedule Page -->
+  <div id="day-schedule" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('day-selection')">
+        ← Back
+      </button>
+      <h2 class="page-title" id="dayScheduleTitle">Monday Schedule</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-schedule" onclick="openTimeSlotModal()">
+        + Add Schedule
+      </button>
+
+      <div class="schedule-timeline" id="scheduleTimeline"></div>
+    </div>
+  </div>
+
+  <!-- Subject Modal -->
+  <div class="modal-overlay" id="subjectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Subject</h3>
+        <button class="modal-close" onclick="closeSubjectModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleSubjectSubmit(event)">
+        <div class="form-group">
+          <label for="subject-name">Subject Name</label>
+          <input type="text" id="subject-name" class="form-input" placeholder="e.g., Mathematics" required />
+        </div>
+
+        <div class="form-group">
+          <label for="subject-teacher">Teacher Name</label>
+          <input type="text" id="subject-teacher" class="form-input" placeholder="e.g., Dr. Smith" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeSubjectModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Add Subject
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Time Slot Modal -->
+  <div class="modal-overlay" id="timeSlotModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Time Slot</h3>
+        <button class="modal-close" onclick="closeTimeSlotModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleTimeSlotSubmit(event)">
+        <div class="form-group">
+          <label for="slot-start-time">Start Time</label>
+          <input type="time" id="slot-start-time" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label for="slot-end-time">End Time</label>
+          <input type="time" id="slot-end-time" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label for="slot-subject">Subject</label>
+          <select id="slot-subject" class="form-input" required>
+            <option value="">Select Subject</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="slot-color">Card Color</label>
+          <select id="slot-color" class="form-input" required>
+            <option value="">Select Color</option>
+            <option value="purple">Purple (Default)</option>
+            <option value="green">Green</option>
+            <option value="red">Red (Lunch Break)</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeTimeSlotModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Add Time Slot
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backpack Subject Modal -->
+  <div class="modal-overlay" id="backpackSubjectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Subject</h3>
+        <button class="modal-close" onclick="closeBackpackSubjectModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleBackpackSubjectSubmit(event)">
+        <div class="form-group">
+          <label for="backpack-subject-name">Subject Name</label>
+          <input type="text" id="backpack-subject-name" class="form-input" placeholder="e.g., Mathematics" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeBackpackSubjectModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Add Subject
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Material Modal -->
+  <div class="modal-overlay" id="addMaterialModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h3>Add Study Material</h3>
+        <button class="modal-close" onclick="closeAddMaterialModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleAddMaterialSubmit(event)">
+        <div class="form-group">
+          <label for="material-title">Material Title</label>
+          <input type="text" id="material-title" class="form-input" placeholder="Enter material title" required />
+        </div>
+
+        <div class="form-group">
+          <label for="material-description">Description</label>
+          <textarea id="material-description" class="form-input" placeholder="Describe this material..." rows="4"
+            required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="material-file">Upload File (PDF, Image, Audio, etc.)</label>
+          <input type="file" id="material-file" class="form-input"
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*,audio/*,video/*" required />
+          <small style="color: var(--text-secondary); font-size: 13px; margin-top: 5px; display: block;">
+            Supported: PDF, Word, PowerPoint, Images, Audio, Video (Max 10MB)
+          </small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeAddMaterialModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Upload Material
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Holiday Modal -->
+  <div class="modal-overlay" id="holidayModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h3>Create Holiday</h3>
+        <button class="modal-close" onclick="closeHolidayModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleHolidaySubmit(event)">
+        <div class="form-group">
+          <label for="holiday-name">Holiday Name</label>
+          <input type="text" id="holiday-name" class="form-input" placeholder="Enter holiday name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="holiday-start-date">Start Date</label>
+          <input type="date" id="holiday-start-date" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label for="holiday-end-date">End Date (Optional)</label>
+          <input type="date" id="holiday-end-date" class="form-input" />
+          <small style="color: var(--text-secondary); font-size: 13px; margin-top: 5px; display: block;">
+            Leave empty if holiday is only for one day
+          </small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeHolidayModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Post Holiday
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+  <!-- Notice Modal -->
+  <div class="modal-overlay" id="noticeModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h3>Create Notice</h3>
+        <button class="modal-close" onclick="closeNoticeModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleNoticeSubmit(event)">
+        <div class="form-group">
+          <label for="notice-title">Notice Title</label>
+          <input type="text" id="notice-title" class="form-input" placeholder="Enter notice title" required />
+        </div>
+
+        <div class="form-group">
+          <label for="notice-content">Notice Content</label>
+          <textarea id="notice-content" class="form-input" placeholder="Write your notice here..." rows="6"
+            required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="notice-attachment">Attach Image/File (Optional)</label>
+          <input type="file" id="notice-attachment" class="form-input" accept="image/*,.pdf,.doc,.docx" />
+          <small style="color: var(--text-secondary); font-size: 13px; margin-top: 5px; display: block;">
+            Supported: Images, PDF, DOC files (Max 5MB)
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="notice-priority">Priority</label>
+          <select id="notice-priority" class="form-input" required>
+            <option value="">Select Priority</option>
+            <option value="holiday">Holiday - Celebration theme</option>
+            <option value="medium">Medium - Regular information</option>
+            <option value="urgent">Urgent - Important alert</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeNoticeModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Post Notice
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assignment Modal -->
+  <div class="modal-overlay" id="assignmentModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h3>Create Assignment</h3>
+        <button class="modal-close" onclick="closeAssignmentModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="handleAssignmentSubmit(event)">
+        <div class="form-group">
+          <label for="assignment-title">Assignment Title</label>
+          <input type="text" id="assignment-title" class="form-input" placeholder="Enter assignment title" required />
+        </div>
+
+        <div class="form-group">
+          <label for="assignment-description">Description</label>
+          <textarea id="assignment-description" class="form-input" placeholder="Describe the assignment..." rows="4"
+            required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="assignment-division">Division</label>
+          <select id="assignment-division" class="form-input" required>
+            <option value="">Select Division</option>
+            <option value="ALL">All Divisions</option>
+            <option value="A">Division A</option>
+            <option value="B">Division B</option>
+            <option value="C">Division C</option>
+            <option value="D">Division D</option>
+            <option value="E">Division E</option>
+            <option value="F">Division F</option>
+            <option value="G">Division G</option>
+            <option value="H">Division H</option>
+            <option value="I">Division I</option>
+            <option value="J">Division J</option>
+            <option value="K">Division K</option>
+            <option value="L">Division L</option>
+            <option value="M">Division M</option>
+            <option value="N">Division N</option>
+            <option value="O">Division O</option>
+            <option value="P">Division P</option>
+            <option value="Q">Division Q</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="assignment-due-date">Due Date</label>
+          <input type="date" id="assignment-due-date" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label for="assignment-pdf">Attach PDF (Optional)</label>
+          <input type="file" id="assignment-pdf" class="form-input" accept=".pdf" />
+          <small style="color: var(--text-secondary); font-size: 13px; margin-top: 5px; display: block;">
+            Attach PDF file if needed (Max 10MB)
+          </small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeAssignmentModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm">
+            Post Assignment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Video Lectures Manager - Subject Selection -->
+  <div id="video-lectures-manager" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">Video Lectures</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="section-header">
+        <h3>Select Subject</h3>
+      </div>
+      <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">
+        Click on a subject to manage its video lectures
+      </p>
+      <div class="admin-menu-grid" id="videoSubjectsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Video Lectures - Subject Videos Page -->
+  <div id="video-subject-detail" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('video-lectures-manager')">
+        ← Back
+      </button>
+      <h2 class="page-title" id="videoSubjectTitle">Subject Videos</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <button class="btn-add-notice" onclick="openVideoUploadModal()">
+        <span style="font-size: 24px; margin-right: 8px;">+</span> Upload Video
+      </button>
+
+      <div class="info-card"
+        style="background: var(--primary-yellow); color: var(--black); border: var(--border-width) solid var(--black); border-radius: 16px; box-shadow: 6px 6px 0px var(--black); padding: 20px; margin-top: 20px; margin-bottom: 20px;">
+        <h4 style="margin-top: 0; font-size: 16px;">📹 Google Drive Video Guidelines</h4>
+        <ul style="margin-bottom: 0; line-height: 1.6; padding-left: 20px; font-size: 14px;">
+          <li>Upload video to Google Drive</li>
+          <li>Set sharing to "Anyone with the link can view"</li>
+          <li>Copy the sharing link and paste below</li>
+          <li>Videos play in custom player with watermark protection</li>
+        </ul>
+      </div>
+
+      <div class="section-header" style="margin-top: 30px;">
+        <h3>Uploaded Videos</h3>
+      </div>
+      <div class="notices-list" id="videoLecturesList"></div>
+    </div>
+  </div>
+
+  <!-- Video Upload Modal -->
+  <div class="modal-overlay" id="videoUploadModal">
+    <div class="modal video-upload-modal">
+      <div class="modal-header"
+        style="background: linear-gradient(135deg, #6C5CE7, #A29BFE); border-radius: 14px 14px 0 0;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 28px;">🎬</span>
+          <h3 style="color: white; margin: 0;">Add Google Drive Video Lecture</h3>
+        </div>
+        <button class="modal-close" onclick="closeVideoUploadModal()" style="color: white;">✕</button>
+      </div>
+
+      <form onsubmit="handleVideoUpload(event)" class="modal-form">
+        <div class="form-group">
+          <label for="video-title" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">
+            Video Title <span style="color: #e74c3c;">*</span>
+          </label>
+          <input type="text" id="video-title" class="form-input" placeholder="e.g., Introduction to Newton's Laws"
+            required style="font-size: 15px;" />
+        </div>
+
+        <div class="form-group">
+          <label for="video-description" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">
+            Description <span style="color: var(--text-secondary); font-weight: 400;">(Optional)</span>
+          </label>
+          <textarea id="video-description" class="form-input" placeholder="What will students learn from this video?"
+            rows="3" style="font-size: 15px; resize: vertical;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="youtube-url" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">
+            Google Drive Video URL <span style="color: #e74c3c;">*</span>
+          </label>
+          <input type="url" id="youtube-url" class="form-input"
+            placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" required style="font-size: 15px;" />
+          <small style="color: var(--text-secondary); font-size: 13px; margin-top: 5px; display: block;">
+            Paste the Google Drive sharing link. Make sure file is set to "Anyone with the link can view".
+          </small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn modal-btn-cancel" onclick="closeVideoUploadModal()">
+            Cancel
+          </button>
+          <button type="submit" class="modal-btn modal-btn-confirm"
+            style="display: flex; align-items: center; gap: 8px;">
+            <span>➕</span> Add Video
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- YouTube API Settings Page -->
+  <div id="youtube-api-settings" class="admin-page">
+    <header class="app-header">
+      <button class="btn-back" onclick="goToAdminPage('admin-dashboard')">
+        ← Back
+      </button>
+      <h2 class="page-title">YouTube API Configuration</h2>
+      <button class="btn-logout" onclick="handleAdminLogout()">
+        Logout
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="settings-card">
+        <h3>YouTube Data API v3 Settings</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          Configure your YouTube API key to enable domain restrictions for embedded videos.
+          <a href="https://console.cloud.google.com/apis/credentials" target="_blank"
+            style="color: var(--primary-purple);">Get API Key →</a>
+        </p>
+
+        <form onsubmit="handleYouTubeApiSubmit(event)">
+          <div class="form-group">
+            <label for="youtube-api-key">YouTube API Key</label>
+            <div style="position: relative;">
+              <input type="password" id="youtube-api-key" class="form-input"
+                placeholder="Enter your YouTube Data API v3 key" style="padding-right: 40px;" />
+              <div id="youtube-key-indicator"
+                style="display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--primary-green); font-weight: bold;">
+                ✓</div>
+            </div>
+            <small style="color: var(--text-secondary); font-size: 13px;">
+              Your API key will be stored securely in Firebase
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Current Status</label>
+            <div style="padding: 12px; background: var(--bg-secondary); border-radius: 8px; font-weight: 600;"
+              id="youtube-status">
+              Not Configured
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            Save Configuration
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="admin-script.js"></script>
+</body>
+
+</html>
