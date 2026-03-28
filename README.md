@@ -229,7 +229,7 @@ TimeZen embraces the **Neubrutalism** design pattern, featuring:
 |------|------|--------|
 | **Founder & Lead Developer** | Atharva Phatangare | [@atharva-9423](https://github.com/atharva-9423) |
 | **Co-Founder** | Rushikesh Parhad | - |
-| **Data Scientist & Analyst** | Sahil Satpute | - |
+| **Data Scientist & Analyst** | Sahil Satpute | [@sahilsatpute63](https://github.com/sahilsatpute63) |
 | **Testing & Quality Analyst** | Shubham Pawar | - |
 | **UI Designer** | Aryan Pansare | - |
 
